@@ -4,7 +4,7 @@ def _sigmoid(z: np.ndarray) -> np.ndarray:
     """
     Returns elementwise sigmoid values.
     """
-    return np.where(z >= 0, 1/(1+np.exp(-z)), np.exp(z)/(1+np.exp(z)))
+    return 0.5 * (1.0 + np.tanh(0.5 * z))
 
 def train_logistic_regression(X: np.ndarray, y: np.ndarray, lr: float = 0.1, steps: int = 1000) -> tuple[np.ndarray, float]:
     """
@@ -16,12 +16,14 @@ def train_logistic_regression(X: np.ndarray, y: np.ndarray, lr: float = 0.1, ste
 
     w = np.zeros(D, dtype=float)
     b = 0.0
-    X_T = X.T  # precompute transpose outside the loop
+
+    scale = lr / N
+    X_T_scaled = scale * X.T  # precompute (lr / N) * X^T once
 
     for _ in range(steps):
-        p = _sigmoid(X @ w + b)
+        p = 0.5 * (1.0 + np.tanh(0.5 * (X @ w + b)))
         err = p - y
-        w -= (lr / N) * (X_T @ err)
-        b -= (lr / N) * np.sum(err)
+        w -= X_T_scaled @ err
+        b -= scale * err.sum()
 
     return w, float(b)
